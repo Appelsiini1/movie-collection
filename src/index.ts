@@ -2,8 +2,8 @@ import express from "express";
 import path from "node:path";
 
 import { initDbTables } from "./db/init";
-import { logMessage } from "./util";
-import routes from "./routes";
+import { logMessage } from "./modules/util";
+import routes from "./modules/routes";
 
 const PORT = 9000;
 const app = express();

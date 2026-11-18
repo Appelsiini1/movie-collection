@@ -3,7 +3,8 @@ import path from "node:path";
 
 import { initDbTables } from "./db/init";
 import { logMessage } from "./modules/util";
-import routes from "./modules/routes";
+import movieRoutes from "./routes/movieRoutes";
+import tvShowRoutes from "./routes/tvShowRoutes";
 
 const PORT = 9000;
 const app = express();
@@ -19,7 +20,8 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(routes);
+app.use(movieRoutes);
+app.use(tvShowRoutes);
 
 initDbTables().then(() => {
   app.listen(PORT, () => {

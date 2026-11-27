@@ -1,7 +1,8 @@
 import { RequestHandler, Router } from "express";
 import { query, validationResult } from "express-validator";
 import { logMessage } from "../modules/util";
-import { getMovieDetails } from "../modules/tmdb";
+import { getMovieDetails, searchMovies } from "../modules/tmdb";
+import { constructMovieResultsDTO } from "../modules/dto";
 
 const router = Router();
 
@@ -56,18 +57,17 @@ const searchHandler: RequestHandler = async (req, res) => {
   const result = validationResult(req);
   try {
     if (result.isEmpty()) {
-      const movieData = await getMovieDetails(
-        parseInt(req.query?.id as string),
+      const searchData = await searchMovies(
+        req.query.query as string,
+        req.query.page ? parseInt(req.query.page as string) : 1,
+        req.query.release_year as string | undefined,
+        req.query.include_adult === "true",
       );
-      if (!movieData) {
-        throw new Error(`TMDB call failed for movie id ${req.query?.id}.`);
-      }
-
-      res.status(200).json(movieData);
+      res.status(200).json(constructMovieResultsDTO(searchData));
       return;
     }
 
-    res.status(400).send("Invalid request.");
+    res.status(400).json({ errors: result.array() });
   } catch (err: any) {
     res.status(500).send("Internal Server Error");
     logMessage(err.message, "error");

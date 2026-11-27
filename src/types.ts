@@ -9,3 +9,23 @@ export interface MovieDTO extends MovieDetails {
 export interface MovieResultDTO extends MovieResultItem {
   poster_url: string;
 }
+
+export interface CollectionItem {
+  id: number;
+  title: string;
+  release_date: string;
+  type: "movie" | "tv_show";
+  poster_path: string;
+  added_at: string;
+  price: number | null;
+  extra_info: string | null;
+}
+
+export interface WishlistItem {
+  id: number;
+  title: string;
+  release_date: string;
+  type: "movie" | "tv_show";
+  poster_path: string;
+  ext_link: string;
+}

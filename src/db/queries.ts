@@ -1,3 +1,4 @@
+import { CollectionItem, WishlistItem } from "../types";
 import { execQuery } from "./connection";
 
 export async function getWishlist() {
@@ -10,46 +11,38 @@ export async function getCollection() {
   return result?.rows;
 }
 
-export async function addToWishlist(item: {
-  id: number;
-  title: string;
-  release_date: string;
-  type: "movie" | "tv_show";
-  poster_path: string;
-}) {
+export async function addToWishlist(item: WishlistItem) {
   await execQuery(
     {
-      text: `INSERT INTO wishlist (id, title, release_date, type, poster_path) 
-            VALUES ($1, $2, $3, $4, $5)`,
+      text: `INSERT INTO wishlist (id, title, release_date, type, poster_path, ext_link) 
+            VALUES ($1, $2, $3, $4, $5, $6)`,
       values: [
         item.id,
         item.title,
         item.release_date,
         item.type,
         item.poster_path,
+        item.ext_link,
       ],
     },
     "transaction",
   );
 }
 
-export async function addToCollection(item: {
-  id: number;
-  title: string;
-  release_date: string;
-  type: "movie" | "tv_show";
-  poster_path: string;
-}) {
+export async function addToCollection(item: CollectionItem) {
   await execQuery(
     {
-      text: `INSERT INTO collection (id, title, release_date, type, poster_path) 
-            VALUES ($1, $2, $3, $4, $5)`,
+      text: `INSERT INTO collection (id, title, release_date, type, poster_path, added_at, price, extra_info) 
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
       values: [
         item.id,
         item.title,
         item.release_date,
         item.type,
         item.poster_path,
+        item.added_at,
+        item.price,
+        item.extra_info,
       ],
     },
     "transaction",
@@ -74,4 +67,26 @@ export async function removeFromCollection(id: number) {
     },
     "transaction",
   );
+}
+
+export async function getWishlistItemById(id: number) {
+  const result = await execQuery(
+    {
+      text: `SELECT * FROM wishlist WHERE id = $1`,
+      values: [id],
+    },
+    "transaction",
+  );
+  return result?.rows[0];
+}
+
+export async function getCollectionItemById(id: number) {
+  const result = await execQuery(
+    {
+      text: `SELECT * FROM collection WHERE id = $1`,
+      values: [id],
+    },
+    "transaction",
+  );
+  return result?.rows[0];
 }

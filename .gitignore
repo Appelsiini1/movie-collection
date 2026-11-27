@@ -138,3 +138,6 @@ __pycache__
 
 #database
 database
+
+#compiled frontend
+frontend/app.js

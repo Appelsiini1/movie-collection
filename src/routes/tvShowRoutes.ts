@@ -59,7 +59,9 @@ const searchHandler: RequestHandler = async (req, res) => {
       const searchData = await searchTvShows(
         req.query.query as string,
         req.query.page ? parseInt(req.query.page as string) : 1,
-        req.query.first_air_date_year ? parseInt(req.query.first_air_date_year as string) : undefined,
+        req.query.first_air_date_year
+          ? parseInt(req.query.first_air_date_year as string)
+          : undefined,
         req.query.include_adult === "true",
       );
       res.status(200).json(searchData);

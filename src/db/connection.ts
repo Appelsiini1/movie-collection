@@ -1,5 +1,5 @@
 import { Pool } from "pg";
-import { logMessage } from "../modules/util";
+import { logMessage } from "../modules/util.js";
 
 const dbContext: { pool: null | Pool } = {
   pool: null,

@@ -3,8 +3,8 @@ import {
   PaginatedResponse,
   MovieResultItem,
 } from "@lorenzopant/tmdb";
-import { MovieDTO, MovieResultDTO } from "../types";
-import { getPosterUrl } from "./tmdb";
+import { MovieDTO, MovieResultDTO } from "../types.js";
+import { getPosterUrl } from "./tmdb.js";
 
 export function constructMovieDTO(movieDetails: MovieDetails): MovieDTO {
   const imageUrl = getPosterUrl(movieDetails.poster_path, "w500");

@@ -1,14 +1,17 @@
 import express from "express";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-import { initDbTables } from "./db/init";
-import { logMessage } from "./modules/util";
-import movieRoutes from "./routes/movieRoutes";
-import tvShowRoutes from "./routes/tvShowRoutes";
-import dbRoutes from "./routes/dbRoutes";
+import { initDbTables } from "./db/init.js";
+import { logMessage } from "./modules/util.js";
+import movieRoutes from "./routes/movieRoutes.js";
+import tvShowRoutes from "./routes/tvShowRoutes.js";
+import dbRoutes from "./routes/dbRoutes.js";
 
 const PORT = 9000;
 const app = express();
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
 app.locals.dbReady = 0;
 
 app.use(express.static(path.join(__dirname, "public")));

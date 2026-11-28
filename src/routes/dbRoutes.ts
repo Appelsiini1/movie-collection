@@ -1,6 +1,6 @@
 import { Request, Response, Router } from "express";
 import { body, param, validationResult } from "express-validator";
-import { logMessage } from "../modules/util";
+import { logMessage } from "../modules/util.js";
 import {
   addToCollection,
   getCollection,
@@ -10,7 +10,7 @@ import {
   addToWishlist,
   removeFromCollection,
   removeFromWishlist,
-} from "../db/queries";
+} from "../db/queries.js";
 
 const router = Router();
 

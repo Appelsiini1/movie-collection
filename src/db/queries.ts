@@ -1,5 +1,5 @@
-import { CollectionItem, WishlistItem } from "../types";
-import { execQuery } from "./connection";
+import { CollectionItem, WishlistItem } from "../types.js";
+import { execQuery } from "./connection.js";
 
 export async function getWishlist() {
   const result = await execQuery("SELECT * FROM wishlist");

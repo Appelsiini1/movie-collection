@@ -1,7 +1,7 @@
 import { RequestHandler, Router } from "express";
 import { query, validationResult } from "express-validator";
-import { logMessage } from "../modules/util";
-import { getTvShowDetails, searchTvShows } from "../modules/tmdb";
+import { logMessage } from "../modules/util.js";
+import { getTvShowDetails, searchTvShows } from "../modules/tmdb.js";
 
 const router = Router();
 

@@ -1,8 +1,8 @@
 import { RequestHandler, Router } from "express";
 import { query, validationResult } from "express-validator";
-import { logMessage } from "../modules/util";
-import { getMovieDetails, searchMovies } from "../modules/tmdb";
-import { constructMovieResultsDTO } from "../modules/dto";
+import { logMessage } from "../modules/util.js";
+import { getMovieDetails, searchMovies } from "../modules/tmdb.js";
+import { constructMovieResultsDTO } from "../modules/dto.js";
 
 const router = Router();
 

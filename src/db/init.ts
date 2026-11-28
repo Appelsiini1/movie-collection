@@ -1,4 +1,4 @@
-import { execQuery } from "./connection";
+import { execQuery } from "./connection.js";
 
 export async function initDbTables() {
   await execQuery(

@@ -31,3 +31,9 @@ services:
       timeout: 3s
       retries: 5
 
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  pgdata:

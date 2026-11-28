@@ -8,8 +8,8 @@ export async function initDbTables() {
     release_date TEXT,\
     type        TEXT,\
     poster_path TEXT,\
-    ext_link     TEXT,\
-);", // Release date refers to first air date for TV shows and release date for movies
+    ext_link     TEXT\
+)", // Release date refers to first air date for TV shows and release date for movies
   );
 
   await execQuery(
@@ -21,7 +21,7 @@ export async function initDbTables() {
     poster_path TEXT,\
     added_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\
     price       REAL,\
-    extra_info  TEXT,\
-);", // Release date refers to first air date for TV shows and release date for movies
+    extra_info  TEXT\
+)", // Release date refers to first air date for TV shows and release date for movies
   );
 }

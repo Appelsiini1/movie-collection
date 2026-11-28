@@ -141,3 +141,4 @@ database
 
 #compiled frontend
 frontend/app.js
+public/app.js

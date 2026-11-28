@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111318" />
+    <title>CineShelf</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#search" aria-label="CineShelf home">
+          <span class="brand-mark">CS</span>
+          <span>CineShelf</span>
+        </a>
+        <nav class="main-nav" aria-label="Main navigation">
+          <a class="nav-link" href="#search" data-view="search">
+            <span aria-hidden="true">⌕</span> Search
+          </a>
+          <a class="nav-link" href="#collection" data-view="collection">
+            <span aria-hidden="true">◫</span> Collection
+          </a>
+          <a class="nav-link" href="#wishlist" data-view="wishlist">
+            <span aria-hidden="true">☆</span> Wishlist
+          </a>
+        </nav>
+      </aside>
+
+      <main class="main-content">
+        <header class="mobile-header">
+          <a class="brand" href="#search"><span class="brand-mark">CS</span></a>
+          <nav class="mobile-nav" aria-label="Mobile navigation">
+            <a href="#search" data-view="search">Search</a>
+            <a href="#collection" data-view="collection">Collection</a>
+            <a href="#wishlist" data-view="wishlist">Wishlist</a>
+          </nav>
+        </header>
+        <section id="view" aria-live="polite"></section>
+      </main>
+    </div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

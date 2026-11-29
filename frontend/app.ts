@@ -34,7 +34,9 @@ function escapeHtml(value: unknown): string {
 function posterUrl(item: SearchItem | SavedItem): string {
   if ("poster_url" in item && item.poster_url) return item.poster_url;
   const path = item.poster_path;
-  return path ? `https://image.tmdb.org/t/p/w500${path}` : "https://via.placeholder.com/500x750?text=No+Image";
+  return path
+    ? `https://image.tmdb.org/t/p/w500${path}`
+    : "https://via.placeholder.com/500x750?text=No+Image";
 }
 
 function titleOf(item: SearchItem): string {
@@ -50,9 +52,11 @@ function yearOf(value: string | undefined): string {
 }
 
 function setActiveNavigation(viewName: string): void {
-  document.querySelectorAll<HTMLAnchorElement>("[data-view]").forEach((link) => {
-    link.classList.toggle("active", link.dataset.view === viewName);
-  });
+  document
+    .querySelectorAll<HTMLAnchorElement>("[data-view]")
+    .forEach((link) => {
+      link.classList.toggle("active", link.dataset.view === viewName);
+    });
 }
 
 function heading(title: string, subtitle: string): string {
@@ -66,15 +70,25 @@ function stateIcon(icon: string, title: string, detail: string): string {
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, {
     ...options,
-    headers: { "Content-Type": "application/json", ...(options?.headers || {}) },
+    headers: {
+      "Content-Type": "application/json",
+      ...(options?.headers || {}),
+    },
   });
-  if (!response.ok) throw new Error(await response.text() || `Request failed (${response.status})`);
+  if (!response.ok)
+    throw new Error(
+      (await response.text()) || `Request failed (${response.status})`,
+    );
   if (response.status === 204) return undefined as T;
   const text = await response.text();
-  return text ? JSON.parse(text) as T : undefined as T;
+  return text ? (JSON.parse(text) as T) : (undefined as T);
 }
 
-async function saveItem(item: SearchItem, type: MediaType, destination: "collection" | "wishlist"): Promise<void> {
+async function saveItem(
+  item: SearchItem,
+  type: MediaType,
+  destination: "collection" | "wishlist",
+): Promise<void> {
   const title = titleOf(item);
   const date = dateOf(item) || "1900-01-01";
   const body: Record<string, unknown> = {
@@ -84,7 +98,8 @@ async function saveItem(item: SearchItem, type: MediaType, destination: "collect
     type,
     poster_path: item.poster_path || "",
   };
-  if (destination === "wishlist") body.ext_link = `https://www.themoviedb.org/${type === "movie" ? "movie" : "tv"}/${item.id}`;
+  if (destination === "wishlist")
+    body.ext_link = `https://www.themoviedb.org/${type === "movie" ? "movie" : "tv"}/${item.id}`;
 
   await request(`/api/movie/${destination}`, {
     method: "POST",
@@ -129,14 +144,18 @@ async function renderSearch(): Promise<void> {
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const submit = form.querySelector<HTMLButtonElement>(
+      'button[type="submit"]',
+    )!;
     const input = document.querySelector<HTMLInputElement>("#search-input")!;
-    const mediaSelect = document.querySelector<HTMLSelectElement>("#search-type")!;
+    const mediaSelect =
+      document.querySelector<HTMLSelectElement>("#search-type")!;
     const query = input.value.trim();
     if (!query) return;
 
     submit.disabled = true;
-    results.innerHTML = '<div class="state loading" aria-label="Loading"></div>';
+    results.innerHTML =
+      '<div class="state loading" aria-label="Loading"></div>';
     try {
       const mediaType = mediaSelect.value;
       const data = await request<{ results: SearchItem[] }>(
@@ -144,31 +163,50 @@ async function renderSearch(): Promise<void> {
       );
       currentItems = data.results || [];
       if (!currentItems.length) {
-        results.innerHTML = stateIcon("◇", "No results", `Nothing matched “${query}”.`);
+        results.innerHTML = stateIcon(
+          "◇",
+          "No results",
+          `Nothing matched “${query}”.`,
+        );
       } else {
         const type: MediaType = mediaType === "movie" ? "movie" : "tv_show";
         results.innerHTML = `<div class="results-grid">${currentItems.map((item) => searchCard(item, type)).join("")}</div>`;
       }
     } catch (error) {
-      results.innerHTML = stateIcon("!", "Search unavailable", error instanceof Error ? error.message : "Please try again.");
+      results.innerHTML = stateIcon(
+        "!",
+        "Search unavailable",
+        error instanceof Error ? error.message : "Please try again.",
+      );
     } finally {
       submit.disabled = false;
     }
   });
 
   results.addEventListener("click", async (event) => {
-    const button = (event.target as HTMLElement).closest<HTMLButtonElement>(".save-button");
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>(
+      ".save-button",
+    );
     if (!button) return;
-    const item = currentItems.find((entry) => entry.id === Number(button.dataset.id));
+    const item = currentItems.find(
+      (entry) => entry.id === Number(button.dataset.id),
+    );
     if (!item) return;
     button.disabled = true;
     const previousText = button.textContent;
     try {
-      await saveItem(item, button.dataset.type as MediaType, button.dataset.action as "collection" | "wishlist");
+      await saveItem(
+        item,
+        button.dataset.type as MediaType,
+        button.dataset.action as "collection" | "wishlist",
+      );
       button.textContent = "Saved";
     } catch (error) {
       button.textContent = "Try again";
-      window.setTimeout(() => { button.textContent = previousText; button.disabled = false; }, 1400);
+      window.setTimeout(() => {
+        button.textContent = previousText;
+        button.disabled = false;
+      }, 1400);
     }
   });
 }
@@ -191,10 +229,13 @@ function savedCard(item: SavedItem): string {
   </article>`;
 }
 
-async function renderSavedView(destination: "collection" | "wishlist"): Promise<void> {
+async function renderSavedView(
+  destination: "collection" | "wishlist",
+): Promise<void> {
   setActiveNavigation(destination);
   const title = destination === "collection" ? "Collection" : "Wishlist";
-  const subtitle = destination === "collection" ? "Titles you own" : "Titles you want";
+  const subtitle =
+    destination === "collection" ? "Titles you own" : "Titles you want";
   view.innerHTML = `<div class="view"><div class="view-heading"><div><h1>${title}</h1><p>${subtitle}</p></div><div class="count-badge" id="item-count">0 items</div></div><div id="saved-results">${'<div class="state loading" aria-label="Loading"></div>'}</div></div>`;
   const results = document.querySelector<HTMLElement>("#saved-results")!;
 
@@ -203,19 +244,31 @@ async function renderSavedView(destination: "collection" | "wishlist"): Promise<
     const count = document.querySelector<HTMLElement>("#item-count")!;
     count.textContent = `${items.length} ${items.length === 1 ? "item" : "items"}`;
     if (!items.length) {
-      results.innerHTML = stateIcon(destination === "collection" ? "◫" : "☆", `Your ${destination} is empty`, destination === "collection" ? "Save a title from Search to build your collection." : "Add titles from Search to keep track of what you want.");
+      results.innerHTML = stateIcon(
+        destination === "collection" ? "◫" : "☆",
+        `Your ${destination} is empty`,
+        destination === "collection"
+          ? "Save a title from Search to build your collection."
+          : "Add titles from Search to keep track of what you want.",
+      );
     } else {
       results.innerHTML = `<div class="results-grid">${items.map(savedCard).join("")}</div>`;
       results.addEventListener("click", async (event) => {
-        const button = (event.target as HTMLElement).closest<HTMLButtonElement>(".remove-button");
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>(
+          ".remove-button",
+        );
         if (!button) return;
         const card = button.closest<HTMLElement>(".media-card")!;
-        const index = Array.from(results.querySelectorAll(".media-card")).indexOf(card);
+        const index = Array.from(
+          results.querySelectorAll(".media-card"),
+        ).indexOf(card);
         const item = items[index];
         if (!item) return;
         button.disabled = true;
         try {
-          await request(`/api/movie/${destination}/${item.id}`, { method: "DELETE" });
+          await request(`/api/movie/${destination}/${item.id}`, {
+            method: "DELETE",
+          });
           await renderSavedView(destination);
         } catch (error) {
           button.textContent = "Try again";
@@ -223,7 +276,11 @@ async function renderSavedView(destination: "collection" | "wishlist"): Promise<
       });
     }
   } catch (error) {
-    results.innerHTML = stateIcon("!", "Could not load titles", error instanceof Error ? error.message : "Please try again.");
+    results.innerHTML = stateIcon(
+      "!",
+      "Could not load titles",
+      error instanceof Error ? error.message : "Please try again.",
+    );
   }
 }
 

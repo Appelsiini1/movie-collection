@@ -19,7 +19,7 @@ router.get("/api/movie/collection/list", async (_req, res) => {
     res.status(200).json(await getCollection());
   } catch (err: any) {
     logMessage(err.message, "error");
-    res.status(500).send("Internal Server Error");
+    res.status(500).send({ error: "Internal Server Error" });
   }
 });
 
@@ -34,11 +34,12 @@ router.get(
       const rawId = req.params.id;
       const id = !Array.isArray(rawId) && rawId ? parseInt(rawId) : NaN;
       const item = await getCollectionItemById(id);
-      if (!item) return res.status(404).send("Collection item not found.");
+      if (!item)
+        return res.status(404).send({ text: "Collection item not found." });
       return res.status(200).json(item);
     } catch (err: any) {
       logMessage(err.message, "error");
-      return res.status(500).send("Internal Server Error");
+      return res.status(500).send({ error: "Internal Server Error" });
     }
   },
 );
@@ -67,10 +68,12 @@ router.post(
         price: req.body.price != null ? Number(req.body.price) : null,
         extra_info: req.body.extra_info || null,
       });
-      return res.status(201).send("Collection item added successfully.");
+      return res
+        .status(201)
+        .send({ text: "Collection item added successfully." });
     } catch (err: any) {
       logMessage(err.message, "error");
-      return res.status(500).send("Internal Server Error");
+      return res.status(500).send({ error: "Internal Server Error" });
     }
   },
 );
@@ -89,7 +92,7 @@ router.delete(
       return res.status(204).send();
     } catch (err: any) {
       logMessage(err.message, "error");
-      return res.status(500).send("Internal Server Error");
+      return res.status(500).send({ error: "Internal Server Error" });
     }
   },
 );
@@ -99,7 +102,7 @@ router.get("/api/movie/wishlist/list", async (_req, res) => {
     res.status(200).json(await getWishlist());
   } catch (err: any) {
     logMessage(err.message, "error");
-    res.status(500).send("Internal Server Error");
+    res.status(500).send({ error: "Internal Server Error" });
   }
 });
 
@@ -114,11 +117,12 @@ router.get(
       const rawId = req.params.id;
       const id = !Array.isArray(rawId) && rawId ? parseInt(rawId) : NaN;
       const item = await getWishlistItemById(id);
-      if (!item) return res.status(404).send("Wishlist item not found.");
+      if (!item)
+        return res.status(404).send({ text: "Wishlist item not found." });
       return res.status(200).json(item);
     } catch (err: any) {
       logMessage(err.message, "error");
-      return res.status(500).send("Internal Server Error");
+      return res.status(500).send({ error: "Internal Server Error" });
     }
   },
 );
@@ -146,10 +150,12 @@ router.post(
         poster_path: req.body.poster_path || "",
         ext_link: req.body.ext_link,
       });
-      return res.status(201).send("Wishlist item added successfully.");
+      return res
+        .status(201)
+        .send({ text: "Wishlist item added successfully." });
     } catch (err: any) {
       logMessage(err.message, "error");
-      return res.status(500).send("Internal Server Error");
+      return res.status(500).send({ error: "Internal Server Error" });
     }
   },
 );
@@ -168,7 +174,7 @@ router.delete(
       return res.status(204).send();
     } catch (err: any) {
       logMessage(err.message, "error");
-      return res.status(500).send("Internal Server Error");
+      return res.status(500).send({ error: "Internal Server Error" });
     }
   },
 );

@@ -173,6 +173,7 @@ async function renderSearch(): Promise<void> {
         results.innerHTML = `<div class="results-grid">${currentItems.map((item) => searchCard(item, type)).join("")}</div>`;
       }
     } catch (error) {
+      console.log(error);
       results.innerHTML = stateIcon(
         "!",
         "Search unavailable",
@@ -202,6 +203,7 @@ async function renderSearch(): Promise<void> {
       );
       button.textContent = "Saved";
     } catch (error) {
+      console.log(error);
       button.textContent = "Try again";
       window.setTimeout(() => {
         button.textContent = previousText;
@@ -240,7 +242,8 @@ async function renderSavedView(
   const results = document.querySelector<HTMLElement>("#saved-results")!;
 
   try {
-    const items = await request<SavedItem[]>(`/api/movie/${destination}/list`);
+    const items =
+      (await request<SavedItem[]>(`/api/movie/${destination}/list`)) || [];
     const count = document.querySelector<HTMLElement>("#item-count")!;
     count.textContent = `${items.length} ${items.length === 1 ? "item" : "items"}`;
     if (!items.length) {
@@ -266,11 +269,13 @@ async function renderSavedView(
         if (!item) return;
         button.disabled = true;
         try {
+          button.textContent = "Loading...";
           await request(`/api/movie/${destination}/${item.id}`, {
             method: "DELETE",
           });
           await renderSavedView(destination);
         } catch (error) {
+          console.log(error);
           button.textContent = "Try again";
         }
       });

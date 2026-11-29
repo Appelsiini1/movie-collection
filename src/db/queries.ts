@@ -90,3 +90,13 @@ export async function getCollectionItemById(id: number) {
   );
   return result?.rows[0];
 }
+
+export async function updateWishlistLink(id: number, extLink: string) {
+  await execQuery(
+    {
+      text: "UPDATE wishlist SET ext_link = $1 WHERE id = $2",
+      values: [extLink, id],
+    },
+    "transaction",
+  );
+}

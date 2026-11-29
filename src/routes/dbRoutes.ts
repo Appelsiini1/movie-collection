@@ -8,6 +8,7 @@ import {
   getWishlist,
   getWishlistItemById,
   addToWishlist,
+  updateWishlistLink,
   removeFromCollection,
   removeFromWishlist,
 } from "../db/queries.js";
@@ -135,7 +136,7 @@ router.post(
     body("release_date").trim().notEmpty(),
     body("type").isIn(["movie", "tv_show"]),
     body("poster_path").optional().isString(),
-    body("ext_link").trim().notEmpty().isURL(),
+    body("ext_link").optional({ values: "falsy" }).isURL(),
   ],
   async (req: Request, res: Response) => {
     const result = validationResult(req);
@@ -148,11 +149,44 @@ router.post(
         release_date: req.body.release_date,
         type: req.body.type,
         poster_path: req.body.poster_path || "",
-        ext_link: req.body.ext_link,
+        ext_link: req.body.ext_link || "",
       });
       return res
         .status(201)
         .send({ text: "Wishlist item added successfully." });
+    } catch (err: any) {
+      logMessage(err.message, "error");
+      return res.status(500).send({ error: "Internal Server Error" });
+    }
+  },
+);
+
+router.patch(
+  "/api/movie/wishlist/:id",
+  [
+    param("id").isInt(),
+    body("ext_link").custom((value) => {
+      if (value === "") return true;
+      if (!/^https?:\/\//i.test(value)) return false;
+      try {
+        new URL(value);
+        return true;
+      } catch {
+        return false;
+      }
+    }),
+  ],
+  async (req: Request, res: Response) => {
+    const result = validationResult(req);
+    if (!result.isEmpty())
+      return res.status(400).json({ errors: result.array() });
+    try {
+      const id = Number(req.params.id);
+      const item = await getWishlistItemById(id);
+      if (!item)
+        return res.status(404).send({ error: "Wishlist item not found." });
+      await updateWishlistLink(id, String(req.body.ext_link || ""));
+      return res.status(204).send();
     } catch (err: any) {
       logMessage(err.message, "error");
       return res.status(500).send({ error: "Internal Server Error" });

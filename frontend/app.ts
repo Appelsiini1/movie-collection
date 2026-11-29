@@ -98,8 +98,7 @@ async function saveItem(
     type,
     poster_path: item.poster_path || "",
   };
-  if (destination === "wishlist")
-    body.ext_link = `https://www.themoviedb.org/${type === "movie" ? "movie" : "tv"}/${item.id}`;
+  if (destination === "wishlist") body.ext_link = "";
 
   await request(`/api/movie/${destination}`, {
     method: "POST",
@@ -214,6 +213,9 @@ async function renderSearch(): Promise<void> {
 }
 
 function savedCard(item: SavedItem): string {
+  const isCollection = location.hash === "#collection";
+  console.log("isCollection:", isCollection, "item:", item);
+  console.log(location.hash);
   const extLink = item.ext_link;
   return `<article class="media-card">
     <div class="poster-wrap">
@@ -224,7 +226,8 @@ function savedCard(item: SavedItem): string {
       <h2 class="card-title">${escapeHtml(item.title)}</h2>
       <p class="card-meta">${escapeHtml(yearOf(item.release_date))}${item.price != null ? ` · €${item.price.toFixed(2)}` : ""}</p>
       <div class="card-actions">
-        ${extLink ? `<a href="${escapeHtml(extLink)}" target="_blank" rel="noreferrer"><button class="secondary">Open TMDB</button></a>` : ""}
+        ${extLink ? `<a href="${escapeHtml(extLink)}" target="_blank" rel="noreferrer"><button class="secondary">Open link</button></a>` : ""}
+        ${!isCollection ? `<button class="secondary edit-link-button">${extLink ? "Edit link" : "Add link"}</button>` : ""}
         <button class="secondary remove-button">Remove</button>
       </div>
     </div>
@@ -257,6 +260,41 @@ async function renderSavedView(
     } else {
       results.innerHTML = `<div class="results-grid">${items.map(savedCard).join("")}</div>`;
       results.addEventListener("click", async (event) => {
+        const editButton = (
+          event.target as HTMLElement
+        ).closest<HTMLButtonElement>(".edit-link-button");
+        if (editButton) {
+          const card = editButton.closest<HTMLElement>(".media-card")!;
+          const index = Array.from(
+            results.querySelectorAll(".media-card"),
+          ).indexOf(card);
+          const item = items[index];
+          if (!item) return;
+          const nextLink = window
+            .prompt("External link", item.ext_link || "")
+            ?.trim();
+          if (nextLink === undefined) return;
+          if (nextLink && !/^https?:\/\//i.test(nextLink)) {
+            window.alert(
+              "Enter a valid link starting with http:// or https://",
+            );
+            return;
+          }
+          try {
+            await request(`/api/movie/wishlist/${item.id}`, {
+              method: "PATCH",
+              body: JSON.stringify({ ext_link: nextLink }),
+            });
+            await renderSavedView(destination);
+          } catch (error) {
+            console.log(error);
+            window.alert(
+              error instanceof Error ? error.message : "Could not save link.",
+            );
+          }
+          return;
+        }
+
         const button = (event.target as HTMLElement).closest<HTMLButtonElement>(
           ".remove-button",
         );

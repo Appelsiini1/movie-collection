@@ -35,7 +35,7 @@ router.get(
       const id = !Array.isArray(rawId) && rawId ? parseInt(rawId) : NaN;
       const item = await getCollectionItemById(id);
       if (!item)
-        return res.status(404).send({ text: "Collection item not found." });
+        return res.status(404).send({ error: "Collection item not found." });
       return res.status(200).json(item);
     } catch (err: any) {
       logMessage(err.message, "error");
@@ -118,7 +118,7 @@ router.get(
       const id = !Array.isArray(rawId) && rawId ? parseInt(rawId) : NaN;
       const item = await getWishlistItemById(id);
       if (!item)
-        return res.status(404).send({ text: "Wishlist item not found." });
+        return res.status(404).send({ error: "Wishlist item not found." });
       return res.status(200).json(item);
     } catch (err: any) {
       logMessage(err.message, "error");

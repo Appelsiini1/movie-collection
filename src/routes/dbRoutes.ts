@@ -11,6 +11,7 @@ import {
   updateWishlistLink,
   removeFromCollection,
   removeFromWishlist,
+  updateCollectionExtraInfo,
 } from "../db/queries.js";
 
 const router = Router();
@@ -205,6 +206,73 @@ router.delete(
       const rawId = req.params.id;
       const id = !Array.isArray(rawId) && rawId ? parseInt(rawId) : NaN;
       await removeFromWishlist(id);
+      return res.status(204).send();
+    } catch (err: any) {
+      logMessage(err.message, "error");
+      return res.status(500).send({ error: "Internal Server Error" });
+    }
+  },
+);
+
+router.patch(
+  "/api/movie/collection/:id",
+  [
+    param("id").isInt(),
+    body("extra_info").custom((value) => {
+      if (value === null) return true;
+      if (typeof value !== "object" || Array.isArray(value)) return false;
+
+      const allowedKeys = [
+        "resolutions",
+        "fin_subtitle",
+        "fin_audio",
+        "disk_type",
+        "burn_in_subs",
+        "extras",
+      ];
+      if (Object.keys(value).some((key) => !allowedKeys.includes(key)))
+        return false;
+      if (value.resolutions !== null && !Array.isArray(value.resolutions))
+        return false;
+      if (
+        value.resolutions !== null &&
+        value.resolutions.some(
+          (resolution: unknown) => typeof resolution !== "string",
+        )
+      )
+        return false;
+
+      for (const key of [
+        "fin_subtitle",
+        "fin_audio",
+        "burn_in_subs",
+        "extras",
+      ]) {
+        if (value[key] !== null && typeof value[key] !== "boolean")
+          return false;
+      }
+
+      return (
+        value.disk_type === null ||
+        ["Steelbook", "UHD", "Blu-ray", "DVD"].includes(value.disk_type)
+      );
+    }),
+  ],
+  async (req: Request, res: Response) => {
+    const result = validationResult(req);
+    if (!result.isEmpty())
+      return res.status(400).json({ errors: result.array() });
+    try {
+      const id = Number(req.params.id);
+      const item = await getCollectionItemById(id);
+      if (!item)
+        return res.status(404).send({ error: "Collection item not found." });
+
+      const extraInfo =
+        req.body.extra_info === null
+          ? null
+          : JSON.stringify(req.body.extra_info);
+      await updateCollectionExtraInfo(id, extraInfo);
       return res.status(204).send();
     } catch (err: any) {
       logMessage(err.message, "error");

@@ -100,3 +100,16 @@ export async function updateWishlistLink(id: number, extLink: string) {
     "transaction",
   );
 }
+
+export async function updateCollectionExtraInfo(
+  id: number,
+  extraInfo: string | null,
+) {
+  await execQuery(
+    {
+      text: "UPDATE collection SET extra_info = $1 WHERE id = $2",
+      values: [extraInfo, id],
+    },
+    "transaction",
+  );
+}

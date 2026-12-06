@@ -18,6 +18,37 @@ interface SavedItem {
   poster_path: string;
   ext_link?: string;
   price?: number | null;
+  extra_info?: string | null;
+}
+
+interface CollectionExtraInfo {
+  resolutions: string[] | null;
+  fin_subtitle: boolean | null;
+  fin_audio: boolean | null;
+  disk_type: "Steelbook" | "UHD" | "Blu-ray" | "DVD" | null;
+  burn_in_subs: boolean | null;
+  extras: boolean | null;
+}
+
+function emptyExtraInfo(): CollectionExtraInfo {
+  return {
+    resolutions: null,
+    fin_subtitle: null,
+    fin_audio: null,
+    disk_type: null,
+    burn_in_subs: null,
+    extras: null,
+  };
+}
+
+function parseExtraInfo(value: string | null | undefined): CollectionExtraInfo {
+  if (!value) return emptyExtraInfo();
+  try {
+    const parsed = JSON.parse(value) as Partial<CollectionExtraInfo>;
+    return { ...emptyExtraInfo(), ...parsed };
+  } catch {
+    return emptyExtraInfo();
+  }
 }
 
 const view = document.querySelector<HTMLElement>("#view")!;
@@ -212,11 +243,68 @@ async function renderSearch(): Promise<void> {
   });
 }
 
+function booleanLabel(value: boolean | null): string {
+  if (value === true) return "Yes";
+  if (value === false) return "No";
+  return "Unknown";
+}
+
+function extraInfoView(info: CollectionExtraInfo): string {
+  return `<dl class="extra-info-list">
+    <div><dt>Resolution</dt><dd>${escapeHtml(info.resolutions?.join(", ") || "Unknown")}</dd></div>
+    <div><dt>Finnish subtitles</dt><dd>${escapeHtml(booleanLabel(info.fin_subtitle))}</dd></div>
+    <div><dt>Finnish audio</dt><dd>${escapeHtml(booleanLabel(info.fin_audio))}</dd></div>
+    <div><dt>Disk type</dt><dd>${escapeHtml(info.disk_type || "Unknown")}</dd></div>
+    <div><dt>Burn-in subtitles</dt><dd>${escapeHtml(booleanLabel(info.burn_in_subs))}</dd></div>
+    <div><dt>Extras</dt><dd>${escapeHtml(booleanLabel(info.extras))}</dd></div>
+  </dl>`;
+}
+
+function extraInfoForm(info: CollectionExtraInfo): string {
+  const booleanOptions = (value: boolean | null) => `
+    <option value="" ${value === null ? "selected" : ""}>Unknown</option>
+    <option value="true" ${value === true ? "selected" : ""}>Yes</option>
+    <option value="false" ${value === false ? "selected" : ""}>No</option>`;
+
+  return `<form class="extra-info-form">
+    <label>Resolution(s)<input name="resolutions" value="${escapeHtml(info.resolutions?.join(", ") || "")}" placeholder="4K, 1080p" /></label>
+    <label>Finnish subtitles<select name="fin_subtitle">${booleanOptions(info.fin_subtitle)}</select></label>
+    <label>Finnish audio<select name="fin_audio">${booleanOptions(info.fin_audio)}</select></label>
+    <label>Disk type<select name="disk_type">
+      <option value="" ${info.disk_type === null ? "selected" : ""}>Unknown</option>
+      ${["steelbook", "UHD", "Blu-ray", "DVD"].map((disk) => `<option value="${disk}" ${info.disk_type === disk ? "selected" : ""}>${disk}</option>`).join("")}
+    </select></label>
+    <label>Burn-in subtitles<select name="burn_in_subs">${booleanOptions(info.burn_in_subs)}</select></label>
+    <label>Extras<select name="extras">${booleanOptions(info.extras)}</select></label>
+  </form>`;
+}
+
 function savedCard(item: SavedItem): string {
   const isCollection = location.hash === "#collection";
-  console.log("isCollection:", isCollection, "item:", item);
-  console.log(location.hash);
   const extLink = item.ext_link;
+
+  if (isCollection) {
+    const info = parseExtraInfo(item.extra_info);
+    return `<article class="media-card collection-card" data-item-id="${item.id}">
+      <div class="poster-wrap">
+        <img src="${escapeHtml(posterUrl(item))}" alt="${escapeHtml(item.title)}" loading="lazy" />
+        <span class="media-type">${item.type === "movie" ? "Movie" : "TV"}</span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">${escapeHtml(item.title)}</h2>
+        <p class="card-meta">${escapeHtml(yearOf(item.release_date))}${item.price != null ? ` · €${item.price.toFixed(2)}` : ""}</p>
+        <div class="extra-info-view">${extraInfoView(info)}</div>
+        <div class="extra-info-editor" hidden>${extraInfoForm(info)}</div>
+        <div class="card-actions collection-actions">
+          <button class="secondary edit-extra-button">Edit details</button>
+          <button class="secondary save-extra-button" hidden>Save details</button>
+          <button class="secondary cancel-extra-button" hidden>Cancel</button>
+          <button class="secondary remove-button">Remove</button>
+        </div>
+      </div>
+    </article>`;
+  }
+
   return `<article class="media-card">
     <div class="poster-wrap">
       <img src="${escapeHtml(posterUrl(item))}" alt="${escapeHtml(item.title)}" loading="lazy" />
@@ -227,7 +315,7 @@ function savedCard(item: SavedItem): string {
       <p class="card-meta">${escapeHtml(yearOf(item.release_date))}${item.price != null ? ` · €${item.price.toFixed(2)}` : ""}</p>
       <div class="card-actions">
         ${extLink ? `<a href="${escapeHtml(extLink)}" target="_blank" rel="noreferrer"><button class="secondary">Open link</button></a>` : ""}
-        ${!isCollection ? `<button class="secondary edit-link-button">${extLink ? "Edit link" : "Add link"}</button>` : ""}
+        <button class="secondary edit-link-button">${extLink ? "Edit link" : "Add link"}</button>
         <button class="secondary remove-button">Remove</button>
       </div>
     </div>
@@ -258,41 +346,107 @@ async function renderSavedView(
           : "Add titles from Search to keep track of what you want.",
       );
     } else {
-      results.innerHTML = `<div class="results-grid">${items.map(savedCard).join("")}</div>`;
+      results.innerHTML = `<div class="results-grid ${destination === "collection" ? "collection-results-grid" : ""}">${items.map(savedCard).join("")}</div>`;
       results.addEventListener("click", async (event) => {
-        const editButton = (
-          event.target as HTMLElement
-        ).closest<HTMLButtonElement>(".edit-link-button");
-        if (editButton) {
-          const card = editButton.closest<HTMLElement>(".media-card")!;
-          const index = Array.from(
-            results.querySelectorAll(".media-card"),
-          ).indexOf(card);
-          const item = items[index];
-          if (!item) return;
-          const nextLink = window
-            .prompt("External link", item.ext_link || "")
-            ?.trim();
-          if (nextLink === undefined) return;
-          if (nextLink && !/^https?:\/\//i.test(nextLink)) {
-            window.alert(
-              "Enter a valid link starting with http:// or https://",
-            );
+        if (destination === "collection") {
+          const card = (event.target as HTMLElement).closest<HTMLElement>(
+            ".collection-card",
+          );
+          const editButton = (
+            event.target as HTMLElement
+          ).closest<HTMLButtonElement>(".edit-extra-button");
+          const cancelButton = (
+            event.target as HTMLElement
+          ).closest<HTMLButtonElement>(".cancel-extra-button");
+
+          if (card && editButton) {
+            card.querySelector<HTMLElement>(".extra-info-view")!.hidden = true;
+            card.querySelector<HTMLElement>(".extra-info-editor")!.hidden =
+              false;
+            editButton.hidden = true;
+            card.querySelector<HTMLButtonElement>(
+              ".save-extra-button",
+            )!.hidden = false;
+            card.querySelector<HTMLButtonElement>(
+              ".cancel-extra-button",
+            )!.hidden = false;
             return;
           }
-          try {
-            await request(`/api/movie/wishlist/${item.id}`, {
-              method: "PATCH",
-              body: JSON.stringify({ ext_link: nextLink }),
-            });
-            await renderSavedView(destination);
-          } catch (error) {
-            console.log(error);
-            window.alert(
-              error instanceof Error ? error.message : "Could not save link.",
-            );
+
+          if (card && cancelButton) {
+            card.querySelector<HTMLElement>(".extra-info-view")!.hidden = false;
+            card.querySelector<HTMLElement>(".extra-info-editor")!.hidden =
+              true;
+            card.querySelector<HTMLButtonElement>(
+              ".edit-extra-button",
+            )!.hidden = false;
+            card.querySelector<HTMLButtonElement>(
+              ".save-extra-button",
+            )!.hidden = true;
+            cancelButton.hidden = true;
+            return;
           }
-          return;
+
+          const saveButton = (
+            event.target as HTMLElement
+          ).closest<HTMLButtonElement>(".save-extra-button");
+          if (card && saveButton) {
+            const index = Array.from(
+              results.querySelectorAll(".media-card"),
+            ).indexOf(card);
+            const item = items[index];
+            if (!item) return;
+
+            const form =
+              card.querySelector<HTMLFormElement>(".extra-info-form")!;
+            const data = new FormData(form);
+            const nullableBoolean = (name: string): boolean | null => {
+              const value = data.get(name)?.toString() || "";
+              return value === "true" ? true : value === "false" ? false : null;
+            };
+            const resolutionText =
+              data.get("resolutions")?.toString().trim() || "";
+            const diskType = data.get("disk_type")?.toString() || "";
+            const extraInfo: CollectionExtraInfo = {
+              resolutions: resolutionText
+                ? resolutionText
+                    .split(",")
+                    .map((value) => value.trim())
+                    .filter(Boolean)
+                : null,
+              fin_subtitle: nullableBoolean("fin_subtitle"),
+              fin_audio: nullableBoolean("fin_audio"),
+              disk_type:
+                diskType === "Steelbook" ||
+                diskType === "UHD" ||
+                diskType === "Blu-ray" ||
+                diskType === "DVD"
+                  ? diskType
+                  : null,
+              burn_in_subs: nullableBoolean("burn_in_subs"),
+              extras: nullableBoolean("extras"),
+            };
+
+            saveButton.disabled = true;
+            saveButton.textContent = "Saving...";
+            try {
+              await request(`/api/movie/collection/${item.id}`, {
+                method: "PATCH",
+                body: JSON.stringify({ extra_info: extraInfo }),
+              });
+              await renderSavedView(destination);
+            } catch (error) {
+              console.log(error);
+              window.alert(
+                error instanceof Error
+                  ? error.message
+                  : "Could not save details.",
+              );
+              saveButton.disabled = false;
+              saveButton.textContent = "Save details";
+            }
+            return;
+          }
         }
 
         const button = (event.target as HTMLElement).closest<HTMLButtonElement>(

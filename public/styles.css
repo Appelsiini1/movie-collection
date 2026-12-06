@@ -90,6 +90,9 @@ button:disabled { cursor: wait; opacity: 0.6; }
   grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
   gap: 22px;
 }
+.collection-results-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+}
 .media-card {
   min-width: 0;
   border: 1px solid var(--border); border-radius: 12px;
@@ -114,6 +117,38 @@ button:disabled { cursor: wait; opacity: 0.6; }
 .card-meta { margin: 0; color: var(--muted); font-size: 13px; }
 .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 12px; }
 .card-actions button { min-height: 36px; padding: 0 8px; font-size: 12px; }
+
+.collection-card {
+  grid-column: auto;
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  align-items: stretch;
+}
+.collection-card .poster-wrap {
+  width: 160px;
+  aspect-ratio: 2 / 3;
+  align-self: start;
+}
+.collection-card .poster-wrap img { min-width: 0; }
+.collection-card .card-body { display: flex; flex-direction: column; min-width: 0; }
+.collection-card .card-title { min-height: 0; }
+.extra-info-list { margin: 12px 0 0; display: grid; gap: 7px; }
+.extra-info-list div { display: grid; grid-template-columns: minmax(110px, 45%) 1fr; gap: 8px; }
+.extra-info-list dt { color: var(--muted); }
+.extra-info-list dd { margin: 0; font-weight: 700; }
+.extra-info-editor { margin-top: 12px; }
+.extra-info-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 9px;
+}
+.extra-info-form label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
+.extra-info-form input, .extra-info-form select {
+  width: 100%; min-width: 0; height: 36px;
+  border: 1px solid var(--border); border-radius: 7px;
+  background: var(--surface-raised); color: var(--text); padding: 0 8px;
+}
+.collection-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: auto; padding-top: 12px; }
 
 .state { min-height: 280px; display: grid; place-items: center; text-align: center; color: var(--muted); }
 .state-box { max-width: 360px; }
@@ -154,4 +189,18 @@ button:disabled { cursor: wait; opacity: 0.6; }
   .results-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .card-body { padding: 11px; }
   .card-actions { grid-template-columns: 1fr; }
+  .collection-card {
+    grid-column: auto;
+    grid-template-columns: 1fr;
+  }
+  .collection-card .poster-wrap {
+    width: 200px;
+    max-width: 100%;
+    justify-self: center;
+  }
+  .extra-info-list div { grid-template-columns: minmax(95px, 48%) 1fr; }
+}
+
+@media (min-width: 761px) and (max-width: 1000px) {
+  .extra-info-list div { grid-template-columns: minmax(95px, 48%) 1fr; }
 }

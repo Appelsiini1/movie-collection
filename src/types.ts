@@ -29,3 +29,12 @@ export interface WishlistItem {
   poster_path: string;
   ext_link: string;
 }
+
+export interface CollectionExtraInfo {
+  resolutions: string[] | null;
+  fin_subtitle: boolean | null;
+  fin_audio: boolean | null;
+  disk_type: "Steelbook" | "UHD" | "Blu-ray" | "DVD" | null;
+  burn_in_subs: boolean | null;
+  extras: boolean | null;
+}

@@ -2,12 +2,12 @@ import { CollectionItem, WishlistItem } from "../types.js";
 import { execQuery } from "./connection.js";
 
 export async function getWishlist() {
-  const result = await execQuery("SELECT * FROM wishlist");
+  const result = await execQuery("SELECT * FROM wishlist ORDER BY title");
   return result?.rows;
 }
 
 export async function getCollection() {
-  const result = await execQuery("SELECT * FROM collection");
+  const result = await execQuery("SELECT * FROM collection ORDER BY title");
   return result?.rows;
 }
 

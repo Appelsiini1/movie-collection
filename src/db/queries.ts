@@ -70,24 +70,18 @@ export async function removeFromCollection(id: number) {
 }
 
 export async function getWishlistItemById(id: number) {
-  const result = await execQuery(
-    {
-      text: `SELECT * FROM wishlist WHERE id = $1`,
-      values: [id],
-    },
-    "transaction",
-  );
+  const result = await execQuery({
+    text: `SELECT * FROM wishlist WHERE id = $1`,
+    values: [id],
+  });
   return result?.rows[0];
 }
 
 export async function getCollectionItemById(id: number) {
-  const result = await execQuery(
-    {
-      text: `SELECT * FROM collection WHERE id = $1`,
-      values: [id],
-    },
-    "transaction",
-  );
+  const result = await execQuery({
+    text: `SELECT * FROM collection WHERE id = $1`,
+    values: [id],
+  });
   return result?.rows[0];
 }
 

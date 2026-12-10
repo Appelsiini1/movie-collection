@@ -159,7 +159,10 @@ async function renderSearch(): Promise<void> {
   setActiveNavigation("search");
   view.innerHTML = `<div class="view">${heading("Discover", "Search movies and TV shows")}
     <form class="search-panel" id="search-form">
-      <input id="search-input" name="query" type="search" placeholder="Search for a title…" aria-label="Search title" required />
+      <div class="search-bar">
+        <input id="search-input" name="query" type="search" placeholder="Search for a title…" aria-label="Search title" required />
+        <button type="reset" aria-label="Clear search input">&times;</button>
+      </div>
       <select id="search-type" name="type" aria-label="Media type">
         <option value="movie">Movies</option>
         <option value="tv">TV shows</option>

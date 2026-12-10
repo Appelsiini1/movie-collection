@@ -61,6 +61,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .view-heading h1 { margin: 0; font-size: clamp(28px, 4vw, 42px); letter-spacing: -0.04em; }
 .view-heading p { margin: 8px 0 0; color: var(--muted); }
 
+.search-bar { display:flex; gap: 5px; }
 .search-panel {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 10px; margin-bottom: 30px;

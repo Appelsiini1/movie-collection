@@ -111,6 +111,7 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
       (await response.text()) || `Request failed (${response.status})`,
     );
   if (response.status === 204) return undefined as T;
+  if (response.status === 409) throw new Error("Item already exists.");
   const text = await response.text();
   return text ? (JSON.parse(text) as T) : (undefined as T);
 }
@@ -232,9 +233,11 @@ async function renderSearch(): Promise<void> {
         button.dataset.action as "collection" | "wishlist",
       );
       button.textContent = "Saved";
-    } catch (error) {
-      console.log(error);
-      button.textContent = "Try again";
+    } catch (error: any) {
+      console.log("Save error:", error.message.error || error.message);
+      button.textContent = error.message.includes("item already exists.")
+        ? "Already added."
+        : "Try again";
       window.setTimeout(() => {
         button.textContent = previousText;
         button.disabled = false;

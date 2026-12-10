@@ -75,6 +75,13 @@ router.post(
         .send({ text: "Collection item added successfully." });
     } catch (err: any) {
       logMessage(err.message, "error");
+      if (
+        err.message.includes("duplicate key value violates unique constraint")
+      ) {
+        return res
+          .status(409)
+          .send({ error: "Collection item already exists." });
+      }
       return res.status(500).send({ error: "Internal Server Error" });
     }
   },
@@ -157,6 +164,11 @@ router.post(
         .send({ text: "Wishlist item added successfully." });
     } catch (err: any) {
       logMessage(err.message, "error");
+      if (
+        err.message.includes("duplicate key value violates unique constraint")
+      ) {
+        return res.status(409).send({ error: "Wishlist item already exists." });
+      }
       return res.status(500).send({ error: "Internal Server Error" });
     }
   },

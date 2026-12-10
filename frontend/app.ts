@@ -272,7 +272,7 @@ function extraInfoForm(info: CollectionExtraInfo): string {
     <label>Finnish audio<select name="fin_audio">${booleanOptions(info.fin_audio)}</select></label>
     <label>Disk type<select name="disk_type">
       <option value="" ${info.disk_type === null ? "selected" : ""}>Unknown</option>
-      ${["steelbook", "UHD", "Blu-ray", "DVD"].map((disk) => `<option value="${disk}" ${info.disk_type === disk ? "selected" : ""}>${disk}</option>`).join("")}
+      ${["Steelbook", "UHD", "Blu-ray", "DVD"].map((disk) => `<option value="${disk}" ${info.disk_type === disk ? "selected" : ""}>${disk}</option>`).join("")}
     </select></label>
     <label>Burn-in subtitles<select name="burn_in_subs">${booleanOptions(info.burn_in_subs)}</select></label>
     <label>Extras<select name="extras">${booleanOptions(info.extras)}</select></label>

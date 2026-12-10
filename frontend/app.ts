@@ -352,6 +352,11 @@ async function renderSavedView(
           : "Add titles from Search to keep track of what you want.",
       );
     } else {
+      items.sort((a, b) =>
+        a.title
+          .replace(/^(The|A|An)\s+/i, "")
+          .localeCompare(b.title.replace(/^(The|A|An)\s+/i, "")),
+      );
       results.innerHTML = `<div class="results-grid ${destination === "collection" ? "collection-results-grid" : ""}">${items.map(savedCard).join("")}</div>`;
       results.addEventListener("click", async (event) => {
         if (destination === "collection") {
